@@ -23,6 +23,20 @@ ORDER BY i.id ASC
 """
 
 
+# 出入庫を1件登録する。日付は列のDEFAULT（日本時間の今日）に任せるため指定しない
+INSERT_MOVEMENT_SQL = """
+INSERT INTO stock_movements (item_id, quantity)
+VALUES (%s, %s)
+"""
+
+
+def insert_movement(item_id: int, quantity: int) -> None:
+    """出入庫を1件登録する。quantity は入庫が＋、出庫が−（符号付き）。"""
+    # with conn: はブロックを正常終了するとコミット、例外ならロールバックする
+    with get_connection() as conn:
+        conn.execute(INSERT_MOVEMENT_SQL, (item_id, quantity))
+
+
 def fetch_current_stock() -> (
     list[dict[str, Any]]
 ):  # dict[DB列名, なんでも入る型（上記のクエリはintとstrが混在しているため）]
