@@ -1,4 +1,6 @@
-from stock import to_stock_df, extract_shortage
+import pytest
+
+from stock import extract_shortage, to_signed_quantity, to_stock_df, validate_movement
 # to_stock_df(rows: list[dict[str, Any]]) -> pd.DataFrame
 # extract_shortage(stock_df: pd.DataFrame) -> pd.DataFrame
 
@@ -57,3 +59,47 @@ def test_empty_input_keeps_columns():
     
     # shortage列が存在すること
     assert "shortage" in result.columns
+
+
+# ---- 入出庫登録（to_signed_quantity / validate_movement） ----
+def test_to_signed_quantity_in_is_positive():
+    """入庫は＋のまま"""
+    assert to_signed_quantity("入庫", 5) == 5
+
+
+def test_to_signed_quantity_out_is_negative():
+    """出庫は−に変換される"""
+    assert to_signed_quantity("出庫", 5) == -5
+
+
+def test_to_signed_quantity_unknown_kind_raises():
+    """不明な区分は ValueError"""
+    with pytest.raises(ValueError):
+        to_signed_quantity("返品", 5)
+
+
+def test_validate_movement_out_exceeding_stock_is_error():
+    """現在庫を超える出庫はエラー"""
+    assert validate_movement("出庫", 6, current_stock=5) is not None
+
+
+def test_validate_movement_out_equal_to_stock_is_ok():
+    """現在庫ちょうどの出庫は可（境界値）"""
+    assert validate_movement("出庫", 5, current_stock=5) is None
+
+
+def test_validate_movement_in_ignores_stock():
+    """入庫は現在庫に関係なく可"""
+    assert validate_movement("入庫", 100, current_stock=0) is None
+
+
+@pytest.mark.parametrize("kind", ["入庫", "出庫"])
+@pytest.mark.parametrize("quantity", [0, -1])
+def test_validate_movement_quantity_below_one_is_error(kind, quantity):
+    """数量が1未満（0・負数）なら、入庫・出庫のどちらでもエラー"""
+    assert validate_movement(kind, quantity, current_stock=10) is not None
+
+
+def test_validate_movement_quantity_one_is_ok():
+    """数量1は登録できる（下限の境界値）"""
+    assert validate_movement("入庫", 1, current_stock=0) is None
