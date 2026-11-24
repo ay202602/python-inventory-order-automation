@@ -14,6 +14,28 @@ STOCK_COLUMNS = [
 ]
 
 
+KIND_IN = "入庫"
+KIND_OUT = "出庫"
+
+
+def to_signed_quantity(kind: str, quantity: int) -> int:
+    """入出庫区分と数量（正の数）から、DBに保存する符号付き数量を返す（入庫: + 出庫: -）。"""
+    if kind == KIND_IN:
+        return quantity
+    if kind == KIND_OUT:
+        return -quantity # 受け取った数量をマイナスとして返す
+    raise ValueError(f"不明な区分です: {kind}")
+
+
+def validate_movement(kind: str, quantity: int, current_stock: int) -> str | None:
+    """登録できない場合はエラーメッセージ、問題なければ None を返す。"""
+    if quantity < 1:
+        return "数量は1以上で入力してください。"
+    if kind == KIND_OUT and quantity > current_stock:
+        return f"現在庫（{current_stock}）を超える出庫はできません。"
+    return None
+
+
 def to_stock_df(rows: list[dict[str, Any]]) -> pd.DataFrame:
     """DBの行（dictのリスト）を在庫一覧のDataFrameにする。0件でも列は保つ。"""
     return pd.DataFrame(data=rows, columns=STOCK_COLUMNS)
