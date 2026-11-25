@@ -1,10 +1,13 @@
 import streamlit as st
 
 from ui.movement_page import render as render_movement_page
+from ui.reset_panel import render as render_reset_panel
 from ui.stock_page import render as render_stock_page
 
 st.set_page_config(page_title="備品在庫・発注書自動作成", layout="wide")
 st.title("備品在庫・発注書自動作成")
+
+render_reset_panel()
 
 # 画面を追加するときはここに st.Page を足す（③発注書出力は今後）
 pages = [
