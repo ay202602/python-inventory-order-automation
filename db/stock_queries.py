@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Any
 
 from psycopg.rows import dict_row
@@ -47,3 +48,18 @@ def fetch_current_stock() -> (
         ) as cur:  # pandasに渡しやすくするため取り出した1行をdictとして変換
             cur.execute(CURRENT_STOCK_SQL)
             return cur.fetchall()
+
+
+# デモデータのリセット用SQL。seed.sql は TRUNCATE + INSERT のみ（DROPを含む schema.sql は使わない）
+SEED_SQL_PATH = Path(__file__).parent / "sql" / "seed.sql"
+
+
+def reset_demo_data() -> None:
+    """全データを消して seed.sql のデモデータに戻す。"""
+    # str だと Pylance の型エラーになる（psycopg は LiteralString/bytes のみ許可）ため bytes で読む
+    sql = SEED_SQL_PATH.read_bytes()
+    
+    # パラメータ無しなら複数文を1回で実行できる。with により1トランザクション
+    # 途中で失敗すれば全てロールバックされ、データが空になることはない
+    with get_connection() as conn:
+        conn.execute(sql)
