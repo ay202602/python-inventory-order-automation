@@ -46,22 +46,15 @@ def render() -> None:
     stocks: list[int] = stock_df["current_stock"].tolist()
 
     # 備品ID → 備品名 / 現在庫 の対応。ラベルは選択肢の表示用（値は備品ID）
-    name_by_id = dict(zip(item_ids, item_names))  # 備品ID: 備品名のdict
-    stock_by_id = dict(zip(item_ids, stocks))  # 備品ID: 現在庫のdict
+    name_by_id = dict(zip(item_ids, item_names))  # 備品ID: 備品名
+    stock_by_id = dict(zip(item_ids, stocks))  # 備品ID: 現在庫
     labels = {i: f"{name_by_id[i]}（現在庫: {stock_by_id[i]}）" for i in item_ids}
 
     with st.form("movement_form", clear_on_submit=True):
-        item_id = st.selectbox(
-            "備品",
-            options=list(labels),
-            format_func=lambda i: labels[
-                i
-            ],  # 表示上はlabelsの値（備品名と現在庫）、戻り値は備品ID
-        )
+        # 表示上は labels の値（備品名と現在庫）、戻り値は備品ID
+        item_id = st.selectbox("備品", options=list(labels), format_func=lambda i: labels[i])
 
-        kind = st.radio(
-            "区分", options=[stock.KIND_IN, stock.KIND_OUT], horizontal=True
-        )
+        kind = st.radio("区分", options=[stock.KIND_IN, stock.KIND_OUT], horizontal=True)
 
         quantity = st.number_input("数量", min_value=1, step=1, value=1)
         submitted = st.form_submit_button("登録")
