@@ -25,7 +25,7 @@ CLAUDE.md には常時守る規則のみを置き、背景・仕様・進捗は�
 - [x] ④ 画面①入出庫登録
 - [x] ⑤-a デモデータリセット（サイドバーのボタン）
 - [x] ⑤-b README 初版（公開URL・スクリーンショットは公開後に追記）
-- [ ] ⑤-c Streamlit Community Cloud へ公開（ユーザーが実施）
+- [x] ⑤-c Streamlit Community Cloud へ公開（ユーザーが実施）
 
 ### Phase 2
 - [ ] orders 発注数量計算（切り上げ）
