@@ -1,5 +1,5 @@
 # python-inventory-order-automation
-[アプリはこちらから実際に操作できます](https://python-inventory-order-automation-henkm4nnzkewandgkqnvmb.streamlit.app/)
+**公開アプリ**：[操作はこちらから](https://python-inventory-order-automation-henkm4nnzkewandgkqnvmb.streamlit.app/)
 
 ## 概要
 - オフィス備品の在庫を管理し、発注点を下回った品目を一覧化するStreamlitアプリです。
