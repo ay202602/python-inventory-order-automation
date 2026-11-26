@@ -7,6 +7,7 @@
 > 次の画面が表示されたら、ボタンを押すと起動します（しばらく待つ場合があります）。
 >
 > *This app has gone to sleep due to inactivity. Would you like to wake it back up?*
+> 
 > **Yes, get this app back up!** ← ここをクリック（青いボタン）
 >
 > 出典: [Streamlit Docs – Manage your app（App hibernation）](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app)
