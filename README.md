@@ -2,6 +2,7 @@
 **公開アプリ**：[操作はこちらから](https://python-inventory-order-automation-henkm4nnzkewandgkqnvmb.streamlit.app/)
 
 > **初回アクセス時の注意**
+> 
 > 12時間アクセスがないと、**アプリはスリープします**（Streamlit Community Cloud の仕様）。
 > 次の画面が表示されたら、ボタンを押すと起動します（しばらく待つ場合があります）。
 >
