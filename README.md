@@ -1,6 +1,15 @@
 # python-inventory-order-automation
 **公開アプリ**：[操作はこちらから](https://python-inventory-order-automation-henkm4nnzkewandgkqnvmb.streamlit.app/)
 
+> **初回アクセス時の注意**
+> 12時間アクセスがないと、**アプリはスリープします**（Streamlit Community Cloud の仕様）。
+> 次の画面が表示されたら、ボタンを押すと起動します（しばらく待つ場合があります）。
+>
+> *This app has gone to sleep due to inactivity. Would you like to wake it back up?*
+> **Yes, get this app back up!** ← ここをクリック（青いボタン）
+>
+> 出典: [Streamlit Docs – Manage your app（App hibernation）](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app)
+
 ## 概要
 - オフィス備品の在庫を管理し、発注点を下回った品目を一覧化するStreamlitアプリです。
 - 在庫の確認漏れや手作業での在庫管理を行っている状況下で、在庫管理業務を効率化する目的で開発しました。
