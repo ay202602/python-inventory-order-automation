@@ -1,5 +1,6 @@
 # python-inventory-order-automation
-*公開URL: （公開後に追記）*
+[アプリはこちらから実際に操作できます](https://python-inventory-order-automation-henkm4nnzkewandgkqnvmb.streamlit.app/)
+
 ## 概要
 - オフィス備品の在庫を管理し、発注点を下回った品目を一覧化するStreamlitアプリです。
 - 在庫の確認漏れや手作業での在庫管理を行っている状況下で、在庫管理業務を効率化する目的で開発しました。
@@ -13,7 +14,7 @@
 - **発注書出力（開発中）**：発注先ごとにExcelを作成してダウンロード
 
 ## 出力例
-*（公開後にスクリーンショットを追加）*
+*（全機能実装後にスクリーンショットを追加）*
 
 ## 実行方法
 Windows + PowerShell の例です。
