@@ -4,8 +4,8 @@ import pandas as pd
 import psycopg
 import streamlit as st
 
-from db.stock_queries import fetch_current_stock
-from stock import to_stock_df, extract_shortage 
+import stock
+from db import stock_queries
 
 # 表示用の日本語列名（表示の都合なので stock ではなく ui に置く）
 COLUMN_LABELS = {
@@ -32,7 +32,7 @@ def render() -> None:
     st.button("再読込")  # 押すとスクリプトが再実行され、最新のデータを取り直す
 
     try:
-        stock_df = to_stock_df(fetch_current_stock())
+        stock_df = stock.to_stock_df(stock_queries.fetch_current_stock())
     except RuntimeError as e:  # 接続文字列の未設定（メッセージに秘密情報は含まない）
         st.error(str(e))
         st.stop()
@@ -45,7 +45,7 @@ def render() -> None:
     _show(stock_df)
 
     st.subheader("不足一覧（現在庫 ≦ 発注点）")
-    shortage_df = extract_shortage(stock_df)
+    shortage_df = stock.extract_shortage(stock_df)
     if shortage_df.empty:
         st.success("発注が必要な備品はありません。")
     else:
