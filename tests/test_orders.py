@@ -40,7 +40,7 @@ def test_calc_order_quantity_rejects_invalid_unit(order_unit: int):
 
 
 def test_add_order_quantity_adds_column_without_changing_input():
-    """order_quantity 列が付き、元のDataFrameは変更されない"""
+    """order_quantity 列が付き、元のDataFrame（extract_shortageのdf）は変更されない"""
     shortage_df = stock.extract_shortage(
         stock.to_stock_df([_row(item_id=1, current_stock=0), _row(item_id=2, current_stock=10)])
     )
@@ -50,7 +50,7 @@ def test_add_order_quantity_adds_column_without_changing_input():
     # 発注数量が 不足10→10、不足0（在庫=発注点）→0 であること
     assert result["order_quantity"].tolist() == [10, 0]
 
-    # 元のDataFrameに order_quantity 列が追加されていないこと
+    # 引数の shortage_df が書き換えられていないこと（order_quantity 列が増えていない）
     assert "order_quantity" not in shortage_df.columns
 
 

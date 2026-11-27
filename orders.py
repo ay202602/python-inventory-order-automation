@@ -12,7 +12,7 @@ def calc_order_quantity(shortage: int, order_unit: int) -> int:
     切り上げは math.ceil を使う。shortage / order_unit は float になるが、誤差は実用上出ない。
 
     根拠
-    - 実測: 不足数 9,007,199,254,740,992（約9千兆）以下では、整数だけの切り上げと全件一致した。
+    - 実測(Claude Codeにて検証): 不足数 9,007,199,254,740,992（約9千兆）以下では、整数だけの切り上げと全件一致した。
     - このアプリの数量はDBの整数（int4）で最大 2,147,483,647（約21億）。
     誤差が出始める数量の約400万分の1なので、float の誤差は起きない。
     """
@@ -34,7 +34,7 @@ def add_order_quantity(shortage_df: pd.DataFrame) -> pd.DataFrame:
 
     result["order_quantity"] = [
         calc_order_quantity(shortage=shortage, order_unit=order_unit)
-        # zipにて同じ行同士の値を組にして順に取り出す（
+        # zipにて同じ行同士の値を組にして順に取り出す
         for shortage, order_unit in zip(result["shortage"], result["order_unit"])
     ]
 
