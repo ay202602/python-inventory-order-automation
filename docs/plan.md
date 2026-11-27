@@ -28,7 +28,8 @@ CLAUDE.md には常時守る規則のみを置き、背景・仕様・進捗は�
 - [x] ⑤-c Streamlit Community Cloud へ公開（ユーザーが実施）
 
 ### Phase 2
-- [ ] orders 発注数量計算（切り上げ）
+- [x] orders 発注数量計算（切り上げ）
+  - 在庫＝発注点は shortage 0 → 発注数量 0。発注書には載せない（`order_quantity > 0` のみ）。
 - [ ] Excel作成（発注先ごと）
 - [ ] 画面③発注書出力
 
