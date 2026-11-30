@@ -27,7 +27,8 @@ pytest                            # 単体: pytest tests/test_xxx.py::test_name
 - 状態保持は `st.session_state`（操作ごとにスクリプト全体が再実行される）。
 - 公開アプリは誰でも書き込めるため、デモデータのリセット手段を用意する。
 - 発注状態管理・発注残・一括取込・グラフ・複数発注先は**作らない**。
-- Pylance(standard)に沿ったコーディング。
+- Pylance(standard)に沿ったコーディング（`pyproject.toml` の pyright(standard) を `.claude/hooks/run_pyright.py` が編集時に自動チェック）。
+- `main` 上での `git commit` は `.claude/hooks/block_main_commit.py` がブロックする。必ずブランチを切る。
 - テストで `assert` が複数ある関数には、各 `assert`（または `assert` のまとまり）の直上に「～～であること」形式のコメントを添える。
 
 ## Git運用
