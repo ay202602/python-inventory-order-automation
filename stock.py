@@ -1,6 +1,6 @@
 # 在庫の整形と不足判定。Streamlit・DB には依存しない純粋関数だけを置く（単体テストしやすくするため）。
 
-from typing import Any
+from typing import Any, cast
 
 import pandas as pd
 
@@ -50,6 +50,8 @@ def extract_shortage(stock_df: pd.DataFrame) -> pd.DataFrame:
     2. 不足数を示す新規の列「shortage」を追加する。内容は在庫不足数（発注点 - 現在庫）を表示する列
     3. reset_index(drop=True) で古い番号を0,1に振り直す
     """
-    shortage_df = stock_df[stock_df["current_stock"] <= stock_df["reorder_point"]].copy()
+    shortage_df = cast(
+        pd.DataFrame, stock_df[stock_df["current_stock"] <= stock_df["reorder_point"]].copy()
+    )
     shortage_df["shortage"] = shortage_df["reorder_point"] - shortage_df["current_stock"]
     return shortage_df.reset_index(drop=True)

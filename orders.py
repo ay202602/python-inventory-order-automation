@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from datetime import date
 from io import BytesIO
 from pathlib import Path
+from typing import cast
 
 import pandas as pd
 from openpyxl import load_workbook
@@ -71,7 +72,7 @@ def add_order_quantity(shortage_df: pd.DataFrame) -> pd.DataFrame:
 
 def split_by_supplier(order_df: pd.DataFrame) -> dict[str, pd.DataFrame]:
     """発注数量が1以上の行だけを、発注先名ごとのDataFrameに分けて返す。対象がなければ空dict。"""
-    target = order_df[order_df["order_quantity"] > 0]
+    target = cast(pd.DataFrame, order_df[order_df["order_quantity"] > 0])
 
     return {
         str(supplier_name): group.reset_index(drop=True)
