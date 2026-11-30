@@ -222,3 +222,6 @@ $RECYCLE.BIN/
 
 # Streamlit secrets
 .streamlit/secrets.toml
+
+# Claude Code local settings
+.claude/settings.local.json
