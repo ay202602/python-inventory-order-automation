@@ -1,5 +1,7 @@
 # 画面②: 在庫一覧＋不足一覧。表示と入力のみ。判定・整形は stock、SQLは db に任せる。
 
+from typing import cast
+
 import pandas as pd
 import psycopg
 import streamlit as st
@@ -23,7 +25,8 @@ def _show(df: pd.DataFrame) -> None:
     """COLUMN_LABELS の並び順で列を並べ、日本語列名に変えて、行番号なしで表示する。"""
     # df にある列だけ選ぶ（在庫一覧には shortage 列がないため）
     columns = [c for c in COLUMN_LABELS if c in df.columns]
-    st.dataframe(data=df[columns].rename(columns=COLUMN_LABELS), hide_index=True, width="stretch")
+    selected = cast(pd.DataFrame, df[columns])
+    st.dataframe(data=selected.rename(columns=COLUMN_LABELS), hide_index=True, width="stretch")
 
 
 def render() -> None:

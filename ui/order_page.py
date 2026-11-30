@@ -1,6 +1,7 @@
 # 画面③: 発注書出力。表示と入力のみ。不足判定は stock、発注数量・Excel作成は orders、SQLは db に任せる。
 
 import datetime
+from typing import cast
 
 import pandas as pd
 import psycopg
@@ -17,10 +18,9 @@ def _show_supplier(supplier_name: str, items: pd.DataFrame, order_date: datetime
     """1社分の明細表とダウンロードボタンを表示する。明細が最大行数を超えたらエラー表示だけにする。"""
     st.subheader(supplier_name)
 
+    selected = cast(pd.DataFrame, items[["item_name", "order_quantity"]])
     st.dataframe(
-        data=items[["item_name", "order_quantity"]].rename(
-            columns={"item_name": "備品名", "order_quantity": "発注数量"}
-        ),
+        data=selected.rename(columns={"item_name": "備品名", "order_quantity": "発注数量"}),
         hide_index=True,
         width="stretch",
     )
