@@ -1,9 +1,12 @@
+import logging
 from pathlib import Path
 from typing import Any
 
 from psycopg.rows import dict_row
 
 from db.connection import get_connection
+
+logger = logging.getLogger(__name__)
 
 # 在庫に関するSQL。現在庫は列に持たず stock_movements の SUM で計算する。
 # 履歴が0件の備品も在庫0で出すため LEFT JOIN + COALESCE を使う
@@ -36,16 +39,15 @@ def insert_movement(item_id: int, quantity: int) -> None:
     # with conn: はブロックを正常終了するとコミット、例外ならロールバックする
     with get_connection() as conn:
         conn.execute(INSERT_MOVEMENT_SQL, (item_id, quantity))
+    logger.info("入出庫を登録しました: item_id=%s quantity=%s", item_id, quantity)
 
 
-def fetch_current_stock() -> (
-    list[dict[str, Any]]
-):  # dict[DB列名, なんでも入る型（上記のクエリはintとstrが混在しているため）]
+# 型ヒント： dict[DB列名, なんでも入る型（上記のクエリはintとstrが混在しているため）
+def fetch_current_stock() -> list[dict[str, Any]]:
     """全備品の現在庫を1備品1行で返す（キーは SQL の別名と同じ）。"""
     with get_connection() as conn:
-        with conn.cursor(
-            row_factory=dict_row
-        ) as cur:  # pandasに渡しやすくするため取り出した1行をdictとして変換
+        # pandasに渡しやすくするため取り出した1行をdictとして変換
+        with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(CURRENT_STOCK_SQL)
             return cur.fetchall()
 
@@ -58,8 +60,11 @@ def reset_demo_data() -> None:
     """全データを消して seed.sql のデモデータに戻す。"""
     # str だと Pylance の型エラーになる（psycopg は LiteralString/bytes のみ許可）ため bytes で読む
     sql = SEED_SQL_PATH.read_bytes()
-    
+
+    logger.info("デモデータの初期化を開始します")
+
     # パラメータ無しなら複数文を1回で実行できる。with により1トランザクション
     # 途中で失敗すれば全てロールバックされ、データが空になることはない
     with get_connection() as conn:
         conn.execute(sql)
+    logger.info("デモデータの初期化が完了しました")
