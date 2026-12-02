@@ -1,6 +1,9 @@
 import streamlit as st
 
+import config
 from ui import movement_page, order_page, reset_panel, stock_page
+
+config.setup_logging()
 
 st.set_page_config(page_title="備品在庫・発注書自動作成", layout="wide")
 st.title("備品在庫・発注書自動作成")

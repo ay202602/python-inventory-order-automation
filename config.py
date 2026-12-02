@@ -1,6 +1,19 @@
 # 設定の読み込み。接続文字列は st.secrets から取得する。
 
+import logging
+
 import streamlit as st
+
+LOG_FORMAT = "%(asctime)s %(levelname)s %(name)s: %(message)s"
+
+
+def setup_logging() -> None:
+    """ログ設定を行う。出力先は標準エラーのみ（クラウドではファイル保存しても見られないため）。
+
+    Streamlit は操作のたびにスクリプト全体を再実行するが、basicConfig は
+    ハンドラが登録済みなら何もしないため、重複して出力されることはない。
+    """
+    logging.basicConfig(level=logging.INFO, format=LOG_FORMAT)
 
 
 def get_database_url() -> str:

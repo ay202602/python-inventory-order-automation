@@ -1,10 +1,14 @@
 # 画面①: 入出庫登録。表示と入力のみ。符号変換・検証は stock、SQLは db に任せる。
 
+import logging
+
 import psycopg
 import streamlit as st
 
 import stock
 from db import stock_queries
+
+logger = logging.getLogger(__name__)
 
 
 def render() -> None:
@@ -29,9 +33,11 @@ def render() -> None:
     try:
         stock_df = stock.to_stock_df(stock_queries.fetch_current_stock())
     except RuntimeError as e:  # 接続文字列の未設定（メッセージに秘密情報は含まない）
+        logger.exception("在庫の取得に失敗しました（設定エラー）")
         st.error(str(e))
         st.stop()
     except psycopg.Error:
+        logger.exception("在庫の取得に失敗しました（DBエラー）")
         st.error("DBに接続できませんでした。接続文字列とNeonの状態を確認してください。")
         st.stop()
 
@@ -84,6 +90,7 @@ def render() -> None:
             quantity=stock.to_signed_quantity(kind=kind, quantity=int(quantity)),
         )
     except psycopg.Error:
+        logger.exception("入出庫の登録に失敗しました: item_id=%s", item_id)
         st.error("登録に失敗しました。時間をおいて再度お試しください。")
         return
 
