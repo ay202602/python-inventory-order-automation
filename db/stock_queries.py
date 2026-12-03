@@ -4,7 +4,7 @@ from typing import Any
 
 from psycopg.rows import dict_row
 
-from db.connection import get_connection
+from db import connection
 
 logger = logging.getLogger(__name__)
 
@@ -37,15 +37,16 @@ VALUES (%s, %s)
 def insert_movement(item_id: int, quantity: int) -> None:
     """出入庫を1件登録する。quantity は入庫が＋、出庫が−（符号付き）。"""
     # with conn: はブロックを正常終了するとコミット、例外ならロールバックする
-    with get_connection() as conn:
+    with connection.log_db_errors("入出庫の登録"), connection.get_connection() as conn:
         conn.execute(INSERT_MOVEMENT_SQL, (item_id, quantity))
+
     logger.info("入出庫を登録しました: item_id=%s quantity=%s", item_id, quantity)
 
 
 # 型ヒント： dict[DB列名, なんでも入る型（上記のクエリはintとstrが混在しているため）
 def fetch_current_stock() -> list[dict[str, Any]]:
     """全備品の現在庫を1備品1行で返す（キーは SQL の別名と同じ）。"""
-    with get_connection() as conn:
+    with connection.log_db_errors("在庫の取得"), connection.get_connection() as conn:
         # pandasに渡しやすくするため取り出した1行をdictとして変換
         with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(CURRENT_STOCK_SQL)
@@ -59,12 +60,16 @@ SEED_SQL_PATH = Path(__file__).parent / "sql" / "seed.sql"
 def reset_demo_data() -> None:
     """全データを消して seed.sql のデモデータに戻す。"""
     # str だと Pylance の型エラーになる（psycopg は LiteralString/bytes のみ許可）ため bytes で読む
-    sql = SEED_SQL_PATH.read_bytes()
+    try:
+        sql = SEED_SQL_PATH.read_bytes()
+    except OSError as e:  # ファイル欠落・権限・パス違いなど。UIが扱える RuntimeError に変換する
+        logger.exception("seed.sql を読み込めませんでした: %s", SEED_SQL_PATH)
+        raise RuntimeError("初期化用のSQLファイルを読み込めませんでした。") from e
 
     logger.info("デモデータの初期化を開始します")
 
     # パラメータ無しなら複数文を1回で実行できる。with により1トランザクション
     # 途中で失敗すれば全てロールバックされ、データが空になることはない
-    with get_connection() as conn:
+    with connection.log_db_errors("デモデータの初期化"), connection.get_connection() as conn:
         conn.execute(sql)
     logger.info("デモデータの初期化が完了しました")

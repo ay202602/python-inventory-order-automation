@@ -63,13 +63,11 @@ def render() -> None:
 
     try:
         stock_df = stock.to_stock_df(stock_queries.fetch_current_stock())
-    except RuntimeError as e:  # 接続文字列の未設定（メッセージに秘密情報は含まない）
-        logger.exception("在庫の取得に失敗しました（設定エラー）")
+    except RuntimeError as e:  # 接続文字列の未設定・DB接続失敗（メッセージに秘密情報は含まない。ログはdb層）
         st.error(str(e))
         st.stop()
     except psycopg.Error:
-        logger.exception("在庫の取得に失敗しました（DBエラー）")
-        st.error("DBに接続できませんでした。接続文字列とNeonの状態を確認してください。")
+        st.error("在庫の取得に失敗しました。時間をおいて再度お試しください。")
         st.stop()
 
     order_df = orders.add_order_quantity(stock.extract_shortage(stock_df))
