@@ -1,13 +1,9 @@
 # デモデータ初期化。公開アプリは誰でも書き込めるため、全画面共通でサイドバーに置く。
 
-import logging
-
 import psycopg
 import streamlit as st
 
 from db import stock_queries
-
-logger = logging.getLogger(__name__)
 
 
 @st.dialog("デモデータの初期化")
@@ -22,12 +18,10 @@ def _confirm_dialog() -> None:
 
     try:
         stock_queries.reset_demo_data()
-    except RuntimeError as e:  # 接続文字列の未設定（メッセージに秘密情報は含まない）
-        logger.exception("デモデータの初期化に失敗しました（設定エラー）")
+    except RuntimeError as e:  # 接続文字列の未設定・DB接続失敗・seed.sql読込失敗（メッセージに秘密情報は含まない。ログはdb層）
         st.error(str(e))
         return
     except psycopg.Error:
-        logger.exception("デモデータの初期化に失敗しました（DBエラー）")
         # 詳細は接続文字列を含み得るため画面には表示しない
         st.error("初期化に失敗しました。時間をおいて再度お試しください。")
         return
