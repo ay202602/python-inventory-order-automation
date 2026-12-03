@@ -79,7 +79,7 @@ def render() -> None:
 
     # 5. DB入力
     try:
-        stock_queries.insert_movement(
+        registered = stock_queries.insert_movement(
             item_id=item_id,
             quantity=stock.to_signed_quantity(kind=kind, quantity=int(quantity)),
         )
@@ -88,6 +88,11 @@ def render() -> None:
         return
     except psycopg.Error:
         st.error("登録に失敗しました。時間をおいて再度お試しください。")
+        return
+
+    # 画面の現在庫が古く、登録時点では在庫が足りなかった場合（DB側で拒否された）
+    if not registered:
+        st.error("在庫が不足しているため登録できませんでした。画面を更新して現在庫を確認してください。")
         return
 
     # 再描写と成功表示
