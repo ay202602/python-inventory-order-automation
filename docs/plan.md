@@ -43,7 +43,8 @@ CLAUDE.md には常時守る規則のみを置き、背景・仕様・進捗は�
 ### Phase 3
 - [x] logging
 - [x] エラー処理（`/code-review` の指摘を見て実装）
-- [ ] 在庫マイナス防止のCHECK制約、トランザクション（余力があれば）
+- [x] 在庫マイナス防止: 現在庫は SUM 計算のため CHECK 制約では書けない。出庫は INSERT の条件（登録後の在庫 >= 0）でDB層でも判定する（`insert_movement` が bool を返す）。`stock.validate_movement` は画面向けの事前チェックとして残す。
+- [x] トランザクション: `reset_demo_data`（seed.sql を1トランザクションで実行）は `with` により対応済みを確認。入出庫登録は単一INSERTのため追加対応なし。
 - [ ] README 完成版（Phase2 反映・出力例の追加）
 
 ## ドキュメント（README）

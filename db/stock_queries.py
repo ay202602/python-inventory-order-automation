@@ -28,19 +28,38 @@ ORDER BY i.id ASC
 
 
 # 出入庫を1件登録する。日付は列のDEFAULT（日本時間の今日）に任せるため指定しない
+# 現在庫は SUM で計算するため CHECK 制約では在庫マイナスを防げない。
+# そこで「入庫（＋）または登録後の在庫が0以上」のときだけ挿入する（条件を満たさなければ0行）。
+# SELECT 句のプレースホルダは型が決まらずエラーになるため ::int でキャストしている
 INSERT_MOVEMENT_SQL = """
 INSERT INTO stock_movements (item_id, quantity)
-VALUES (%s, %s)
+SELECT %(item_id)s::int, %(quantity)s::int
+WHERE %(quantity)s::int > 0
+    OR (
+        SELECT COALESCE(SUM(quantity), 0)
+        FROM stock_movements
+        WHERE item_id = %(item_id)s::int
+    ) + %(quantity)s::int >= 0
 """
 
 
-def insert_movement(item_id: int, quantity: int) -> None:
-    """出入庫を1件登録する。quantity は入庫が＋、出庫が−（符号付き）。"""
+def insert_movement(item_id: int, quantity: int) -> bool:
+    """出入庫を1件登録する。quantity は入庫が＋、出庫が−（符号付き）。
+
+    登録後の在庫がマイナスになる出庫は登録せず False を返す（登録できたら True）。
+    画面の現在庫が古い場合でも在庫がマイナスにならないようにする最後の砦。
+    """
     # with conn: はブロックを正常終了するとコミット、例外ならロールバックする
     with connection.log_db_errors("入出庫の登録"), connection.get_connection() as conn:
-        conn.execute(INSERT_MOVEMENT_SQL, (item_id, quantity))
+        cur = conn.execute(INSERT_MOVEMENT_SQL, {"item_id": item_id, "quantity": quantity})
+        inserted = cur.rowcount == 1
+
+    if not inserted:
+        logger.warning("在庫不足のため入出庫を登録しませんでした: item_id=%s quantity=%s", item_id, quantity)
+        return False
 
     logger.info("入出庫を登録しました: item_id=%s quantity=%s", item_id, quantity)
+    return True
 
 
 # 型ヒント： dict[DB列名, なんでも入る型（上記のクエリはintとstrが混在しているため）

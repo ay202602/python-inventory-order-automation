@@ -1,3 +1,4 @@
 -r requirements.txt
 pytest==9.2.0
 pyright==1.1.414
+python-dotenv==1.2.4
