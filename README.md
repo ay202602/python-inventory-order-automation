@@ -7,6 +7,7 @@
 > **12時間アクセスがないと、アプリはスリープします**（Streamlit Community Cloud の仕様）。
 >
 > ↓スリープ画面に表示されている以下の文言のボタンを押して下さい。（青いボタンです）
+> 
 > **[ Yes, get this app back up! ]** 
 >
 > 出典： [Streamlit Docs – Manage your app（App hibernation）](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app)
